@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c111b" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ganchos">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Calculadora de Ganchos</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--line:#e4e7ec;--tx:#101828;--mut:#667085;--ac:#2456d6;--acs:#eef3ff;--seg:#eceff3;--co:#d92d4a;--am:#c26a07;--warn:#b54708;--err:#b42318}
+@media(prefers-color-scheme:dark){:root{--bg:#0c111b;--card:#131a28;--line:#243047;--tx:#eaeef6;--mut:#8d99ae;--ac:#6ea0ff;--acs:#15213b;--seg:#1a2336;--co:#ff6b86;--am:#f5b13d;--warn:#f5b13d;--err:#ff8a7a}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,"Segoe UI",sans-serif;padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(48px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+.app{max-width:1020px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
+h1{font-size:1.3rem;font-weight:650;letter-spacing:-.01em}
+.sub{color:var(--mut);font-size:.875rem}
+nav{display:flex;gap:22px}
+nav button{font:inherit;font-weight:500;font-size:.9rem;color:var(--mut);background:none;border:0;border-bottom:2px solid transparent;padding:6px 0;cursor:pointer}
+nav button[aria-pressed="true"]{color:var(--tx);border-bottom-color:var(--ac)}
+.layout{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.layout>*{min-width:0}
+.a-inp{grid-area:inp}.a-draw{grid-area:draw}.a-sug{grid-area:sug}.a-tape{grid-area:tape}
+.layout{grid-template-areas:"inp" "draw" "sug" "tape"}
+@media(min-width:860px){.layout{grid-template-columns:340px minmax(0,1fr);grid-template-areas:"inp draw" "sug draw" ". tape";align-items:start}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+h2{font-size:.95rem;font-weight:600}
+.meta{color:var(--mut);font-size:.82rem;margin-top:2px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--seg);padding:3px;border-radius:10px;margin-bottom:16px}
+.seg button{font:inherit;font-weight:500;font-size:.85rem;color:var(--mut);background:none;border:0;border-radius:8px;padding:8px 4px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--tx);box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(16,24,40,.08)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f{display:grid;gap:6px;font-size:.8rem;font-weight:500;color:var(--mut);align-content:start}
+.in{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 10px}
+.in:focus-within{border-color:var(--ac);box-shadow:0 0 0 3px var(--acs)}
+.in input{flex:1;min-width:0;width:100%;border:0;outline:0;background:none;color:var(--tx);font:500 16px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:9px 0;font-variant-numeric:tabular-nums}
+.in em{font-style:normal;color:var(--mut);font-size:.82rem;margin-left:6px}
+[hidden]{display:none!important}
+.note{color:var(--mut);font-size:.8rem;margin-top:14px}
+.ph{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.stat{text-align:right;color:var(--mut);font-size:.85rem;white-space:nowrap}
+.stat b{display:block;color:var(--tx);font-size:1.6rem;font-weight:650;line-height:1.1;font-variant-numeric:tabular-nums}
+.warn{color:var(--warn);font-size:.8rem;margin-top:4px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:14px 0 6px}
+.stp{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--mut)}
+.stp button{font:inherit;font-weight:600;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--tx);cursor:pointer}
+.stp button:hover{background:var(--bg)}
+.stp b{min-width:1.4em;text-align:center;color:var(--tx);font-weight:600;font-variant-numeric:tabular-nums}
+.chk{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--mut);cursor:pointer;margin-left:auto}
+.chk input{width:16px;height:16px;accent-color:var(--ac)}
+svg{display:block;width:100%;height:auto;max-height:460px;font-family:inherit}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.78rem;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.insp{margin-top:12px;border-top:1px solid var(--line);padding-top:12px;font-size:.85rem;color:var(--mut)}
+.insp strong{color:var(--tx);font-weight:600}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{display:grid;grid-template-columns:18px 1fr auto;gap:12px;align-items:center;text-align:left;width:100%;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer}
+.opt:hover{border-color:var(--mut)}
+.opt[aria-pressed="true"]{border-color:var(--ac);background:var(--acs)}
+.radio{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--mut)}
+.opt[aria-pressed="true"] .radio{border-color:var(--ac);background:radial-gradient(var(--ac) 42%,transparent 47%)}
+.opt b{display:block;font-weight:600;font-size:.88rem}
+.opt small{color:var(--mut);font-size:.78rem}
+.opt .n{font-weight:600;font-size:.88rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tape{margin-top:14px}
+.tape h3{font-size:.8rem;font-weight:600;margin-bottom:6px}
+.tape h3 span{color:var(--mut);font-weight:400}
+.marks{display:flex;flex-wrap:wrap;gap:6px;list-style:none}
+.marks li{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 9px;font-size:.84rem;font-variant-numeric:tabular-nums}
+.big{font-size:2.4rem;font-weight:650;letter-spacing:-.02em;margin-top:10px;font-variant-numeric:tabular-nums}
+.tbl{width:100%;border-collapse:collapse;margin-top:14px;font-size:.88rem}
+.tbl td{padding:9px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.tbl td:first-child{color:var(--mut)}
+.tbl td:last-child{text-align:right;font-weight:600}
+.err{color:var(--err);font-size:.9rem}
+button:focus-visible{outline:3px solid var(--acs);outline-offset:1px;box-shadow:0 0 0 1px var(--ac)}
+[data-hole]{cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div><h1>Calculadora de Ganchos</h1><p class="sub">Redes de proteção para janelas e escadas</p></div>
+  <nav aria-label="Calculadoras">
+    <button type="button" data-p="g" aria-pressed="true">Ganchos</button>
+    <button type="button" data-p="m" aria-pressed="false">Malhas</button>
+  </nav>
+</header>
+<div class="layout" id="layout">
+  <section class="panel a-inp">
+    <div id="modes" class="seg" role="group" aria-label="O que calcular">
+      <button type="button" data-m="all" aria-pressed="true">Janela toda</button>
+      <button type="button" data-m="w" aria-pressed="false">Só largura</button>
+      <button type="button" data-m="h" aria-pressed="false">Só altura</button>
+    </div>
+    <div class="fields">
+      <label class="f" id="lw">Largura<span class="in"><input id="w" inputmode="decimal" value="1,50"><em>m</em></span></label>
+      <label class="f" id="lh">Altura<span class="in"><input id="h" inputmode="decimal" value="1,00"><em>m</em></span></label>
+      <label class="f" id="ld">Distância entre ganchos<span class="in"><input id="d" inputmode="decimal" value="30"><em>cm</em></span></label>
+      <label class="f" id="lr">Recuo do canto<span class="in"><input id="r" inputmode="decimal" value="0"><em>cm</em></span></label>
+      <label class="f" id="lf" hidden>Malhas por metro<span class="in"><input id="f" inputmode="decimal" value="14,5"></span></label>
+    </div>
+    <p class="note" id="gh">Em escada, use “Só largura” e meça acompanhando a inclinação.</p>
+  </section>
+  <div class="a-draw" id="draw"></div>
+  <section class="panel a-sug" id="sugPanel"><h2>Sugestões</h2><p class="meta">Escolha como distribuir os ganchos.</p><div class="opts" id="sugs"></div></section>
+  <div class="a-tape" id="tape"></div>
+</div>
+</div>
+<script>
+/*calc*/
+function layout(len, n, rec){
+  const util = len - 2*rec;
+  if(!(util > 0)) return null;
+  const step = util/n;
+  return {spaces:n, hooks:n+1, step, marks:Array.from({length:n+1},(_,i)=>rec+i*step)};
+}
+function nUp(len, max, rec){ const u = len-2*rec; return Math.max(1, Math.ceil(u/max - 1e-9)); }
+function nDown(len, max, rec){ const u = len-2*rec; return Math.max(1, Math.floor(u/max + 1e-9)); }
+function meshes(m, f){ return Math.round(m*f + 1e-9); } /* ,5 para cima */
+/*end*/
+const $ = id => document.getElementById(id);
+let mode = "all", page = "g", showNum = true;
+const ov = {w:null, h:null};
+const num = id => { const s = $(id).value.trim().replace(",", "."); return s === "" ? NaN : Number(s); };
+const fmt = v => v.toLocaleString("pt-BR",{maximumFractionDigits:2});
+const svgT = (x,y,t,o="") => `<text x="${x}" y="${y}" ${o}>${t}</text>`;
+
+function drawWindow(W,H,rec,cw,ch){
+  const s = Math.min(240/W, 230/H), w = W*s, h = H*s;
+  const vw = Math.max(w+175, 330), ox = (vw-(w+175))/2 + 70, oy = 64, vh = h+oy+68;
+  const nw = cw.spaces, nh = ch.spaces;
+  const X = i => ox + cw.marks[i]*s, Y = j => oy + ch.marks[j]*s;
+  const pts = [];
+  for(let i=0;i<=nw;i++) pts.push({px:X(i),py:Y(0),sd:"t",cx:cw.marks[i],cy:ch.marks[0],nm:"Topo"});
+  for(let j=1;j<=nh;j++) pts.push({px:X(nw),py:Y(j),sd:"r",cx:cw.marks[nw],cy:ch.marks[j],nm:"Lateral direita"});
+  for(let i=nw-1;i>=0;i--) pts.push({px:X(i),py:Y(nh),sd:"b",cx:cw.marks[i],cy:ch.marks[nh],nm:"Base"});
+  for(let j=nh-1;j>=1;j--) pts.push({px:X(0),py:Y(j),sd:"l",cx:cw.marks[0],cy:ch.marks[j],nm:"Lateral esquerda"});
+  const cn = {0:"Canto sup. esquerdo"}; cn[nw]="Canto sup. direito"; cn[nw+nh]="Canto inf. direito"; cn[2*nw+nh]="Canto inf. esquerdo";
+  const minPx = Math.min(cw.step, ch.step)*s;
+  const R = Math.max(3, Math.min(6, minPx/3));
+  const fs = minPx < 20 ? 10 : 12;
+  let g = `<rect x="${ox}" y="${oy}" width="${w}" height="${h}" rx="3" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>`;
+  g += `<polygon points="${pts.map(p=>p.px+","+p.py).join(" ")}" fill="none" stroke="var(--line)" stroke-width="2"/>`;
+  pts.forEach((p,k) => {
+    g += `<circle data-hole="1" data-id="${k+1}" data-nm="${cn[k]||p.nm}" data-x="${p.cx}" data-y="${p.cy}" cx="${p.px}" cy="${p.py}" r="${cn[k]?R+1:R}" fill="${cn[k]?"var(--co)":"var(--ac)"}" stroke="var(--card)" stroke-width="1.5"/>`;
+    if(showNum && minPx >= 13){
+      const d = R+6;
+      const pos = p.sd==="t" ? [p.px,p.py-d,"middle"] : p.sd==="b" ? [p.px,p.py+d+fs-3,"middle"] : p.sd==="r" ? [p.px+d,p.py+fs/2-1,"start"] : [p.px-d,p.py+fs/2-1,"end"];
+      g += svgT(pos[0],pos[1],k+1,`text-anchor="${pos[2]}" font-size="${fs}" font-weight="600" fill="var(--mut)" pointer-events="none"`);
+    }
+  });
+  const xa = X(0), xb = X(nw), ya = Y(0), yb = Y(nh);
+  g += `<path d="M${xa} ${oy-36}H${xb}M${xa} ${oy-41}v10M${xb} ${oy-41}v10" stroke="var(--mut)" stroke-width="1" fill="none"/>` +
+    svgT((xa+xb)/2, oy-46, `Largura ${fmt(W)} cm · ${nw} vãos de ${fmt(cw.step)} cm`, `text-anchor="middle" font-size="13" font-weight="600" fill="var(--tx)"`);
+  const lx = ox-40, ym = (ya+yb)/2;
+  g += `<path d="M${lx} ${ya}V${yb}M${lx-5} ${ya}h10M${lx-5} ${yb}h10" stroke="var(--mut)" stroke-width="1" fill="none"/>` +
+    svgT(lx-9, ym, `Altura ${fmt(H)} cm · ${nh} vãos de ${fmt(ch.step)} cm`, `text-anchor="middle" font-size="13" font-weight="600" fill="var(--tx)" transform="rotate(-90 ${lx-9} ${ym})"`);
+  const sw = cw.step*s, sh = ch.step*s;
+  if(sw > 24){ const y = yb+R+fs+16;
+    g += `<path d="M${xa} ${y}H${xa+sw}" stroke="var(--ac)" stroke-width="2.5" stroke-linecap="round"/>` + svgT(xa+sw/2, y+18, fmt(cw.step)+" cm", `text-anchor="middle" font-size="12" font-weight="600" fill="var(--ac)"`); }
+  if(sh > 20){ const x = X(nw)+R+32;
+    g += `<path d="M${x} ${ya}V${ya+sh}" stroke="var(--am)" stroke-width="2.5" stroke-linecap="round"/>` + svgT(x+8, ya+sh/2+4, fmt(ch.step)+" cm", `text-anchor="start" font-size="12" font-weight="600" fill="var(--am)"`); }
+  return `<svg viewBox="0 0 ${vw} ${vh}" role="img" aria-label="Desenho da janela com os ganchos numerados">${g}</svg>`;
+}
+function drawLine(c, len, vert){
+  const s = 280/len, R = Math.max(3, Math.min(6, c.step*s/3)), minPx = c.step*s;
+  const fs = minPx < 20 ? 10 : 12, sp = c.step*s;
+  const lab = `${vert?"Altura":"Largura"} ${fmt(len)} cm · ${c.spaces} vãos de ${fmt(c.step)} cm`;
+  const bold = `font-size="13" font-weight="600" fill="var(--tx)"`;
+  const P = v => 20+v*s;
+  const nm = k => (k===0 ? "Início" : k===c.spaces ? "Fim" : "Meio");
+  const numTx = (x,y,k,an) => showNum && minPx >= 13 ? svgT(x,y,k+1,`text-anchor="${an}" font-size="${fs}" font-weight="600" fill="var(--mut)" pointer-events="none"`) : "";
+  let g = "";
+  if(!vert){
+    g += `<path d="M${P(0)} 46H${P(len)}" stroke="var(--line)" stroke-width="2"/>`;
+    c.marks.forEach((m,k) => {
+      const end = k===0 || k===c.spaces;
+      g += `<circle data-hole="1" data-id="${k+1}" data-nm="${nm(k)}" data-x="${m}" cx="${P(m)}" cy="46" r="${end?R+1:R}" fill="${end?"var(--co)":"var(--ac)"}" stroke="var(--card)" stroke-width="1.5"/>` + numTx(P(m),46-R-6,k,"middle");
+    });
+    if(sp > 24) g += `<path d="M${P(0)} 74H${P(0)+sp}" stroke="var(--ac)" stroke-width="2.5" stroke-linecap="round"/>` + svgT(P(0)+sp/2, 92, fmt(c.step)+" cm", `text-anchor="middle" font-size="12" font-weight="600" fill="var(--ac)"`);
+    g += `<path d="M${P(0)} 108H${P(len)}M${P(0)} 103v10M${P(len)} 103v10" stroke="var(--mut)" stroke-width="1" fill="none"/>` + svgT(160,126,lab,`text-anchor="middle" ${bold}`);
+    return `<svg viewBox="0 0 320 132" role="img" aria-label="Desenho da largura com os ganchos">${g}</svg>`;
+  }
+  g += `<path d="M140 ${P(0)}V${P(len)}" stroke="var(--line)" stroke-width="2"/>`;
+  c.marks.forEach((m,k) => {
+    const end = k===0 || k===c.spaces;
+    g += `<circle data-hole="1" data-id="${k+1}" data-nm="${nm(k)}" data-x="${m}" cx="140" cy="${P(m)}" r="${end?R+1:R}" fill="${end?"var(--co)":"var(--ac)"}" stroke="var(--card)" stroke-width="1.5"/>` + numTx(140+R+7,P(m)+fs/2-1,k,"start");
+  });
+  if(sp > 20) g += `<path d="M${140+R+34} ${P(0)}V${P(0)+sp}" stroke="var(--am)" stroke-width="2.5" stroke-linecap="round"/>` + svgT(140+R+42, P(0)+sp/2+4, fmt(c.step)+" cm", `text-anchor="start" font-size="12" font-weight="600" fill="var(--am)"`);
+  g += `<path d="M100 ${P(0)}V${P(len)}M95 ${P(0)}h10M95 ${P(len)}h10" stroke="var(--mut)" stroke-width="1" fill="none"/>` + svgT(86,(P(0)+P(len))/2,lab,`text-anchor="middle" ${bold} transform="rotate(-90 86 ${(P(0)+P(len))/2})"`);
+  return `<svg viewBox="0 0 260 320" role="img" aria-label="Desenho da altura com os ganchos">${g}</svg>`;
+}
+
+const stepper = (id, label, v) => `<div class="stp">${label}<button type="button" data-act="${id}-" aria-label="Menos um vão de ${label}">−</button><b>${v}</b><button type="button" data-act="${id}+" aria-label="Mais um vão de ${label}">+</button></div>`;
+const SUGL = {ex:"Medida exata", more:"Um pouco abaixo", less:"Um pouco acima"};
+const SUGS = {ex:"Vão igual à distância", more:"Mais furos", less:"Menos furos"};
+function sugRow(key, o, needW, needH, W, H, rec, nw, nh){
+  const a = needW ? layout(W,o.w,rec) : null, b = needH ? layout(H,o.h,rec) : null;
+  const total = needW && needH ? 2*(o.w+o.h) : (needW ? o.w+1 : o.h+1);
+  const on = (!needW || nw===o.w) && (!needH || nh===o.h);
+  const det = [a?`Largura ${fmt(a.step)} cm`:"", b?`Altura ${fmt(b.step)} cm`:""].filter(Boolean).join(" · ");
+  return `<button type="button" class="opt" data-sug="${key}" aria-pressed="${on}"><span class="radio"></span><span><b>${SUGL[key]}</b><small>${SUGS[key]} · ${det}</small></span><span class="n">${total} furos</span></button>`;
+}
+const tape = (t, sub, c) => `<div class="tape"><h3>${t} <span>· ${sub} · ${c.hooks} ganchos</span></h3><ol class="marks">${c.marks.map(m=>`<li>${fmt(m)}</li>`).join("")}</ol></div>`;
+
+function setOut(draw, sugs, tp){
+  $("draw").innerHTML = draw;
+  $("sugs").innerHTML = sugs || "";
+  $("sugPanel").hidden = !sugs;
+  $("tape").innerHTML = tp || "";
+}
+function fail(t){ setOut(`<section class="panel"><p class="err">${t}</p></section>`); }
+
+function renderGanchos(){
+  const d = num("d"), r = num("r"), W = num("w")*100, H = num("h")*100;
+  const needW = mode !== "h", needH = mode !== "w";
+  if(!(d >= 5 && d <= 200)) return fail("Digite a distância entre 5 e 200 cm.");
+  if(!(r >= 0)) return fail("Digite o recuo (use 0 se não tiver).");
+  if((needW && !(W > 0 && W <= 5000)) || (needH && !(H > 0 && H <= 5000))) return fail("Digite as medidas em metros. Exemplo: 1,50 (até 50 m).");
+  if((needW && !(W-2*r > 0)) || (needH && !(H-2*r > 0))) return fail("O recuo está grande demais para essa medida.");
+  const clamp = n => Math.min(200, Math.max(1, n));
+  const nw = needW ? clamp(ov.w ?? nUp(W,d,r)) : null, nh = needH ? clamp(ov.h ?? nUp(H,d,r)) : null;
+  const cw = needW ? layout(W,nw,r) : null, ch = needH ? layout(H,nh,r) : null;
+  const up = {w: needW ? nUp(W,d,r) : 0, h: needH ? nUp(H,d,r) : 0};
+  const dn = {w: needW ? nDown(W,d,r) : 0, h: needH ? nDown(H,d,r) : 0};
+  const isEx = len => { const q = (len-2*r)/d; return Math.abs(q-Math.round(q)) < 1e-6; };
+  const exact = (!needW || isEx(W)) && (!needH || isEx(H));
+  const opts = {};
+  if(exact){
+    opts.ex = up;
+    opts.more = {w: needW ? up.w+1 : 0, h: needH ? up.h+1 : 0};
+    const lw = needW ? Math.max(1, up.w-1) : 0, lh = needH ? Math.max(1, up.h-1) : 0;
+    if(lw !== up.w || lh !== up.h) opts.less = {w:lw, h:lh};
+  } else {
+    opts.more = up;
+    if(dn.w !== up.w || dn.h !== up.h) opts.less = dn;
+  }
+  const total = mode==="all" ? 2*(nw+nh) : (cw ? cw.hooks : ch.hooks);
+  const over = (cw && cw.step > d+0.05) || (ch && ch.step > d+0.05);
+  const meta = mode==="all" ? `Janela de ${fmt(W)} × ${fmt(H)} cm · cantos contados uma vez` : `${cw?"Largura":"Altura"} de ${fmt(cw?W:H)} cm`;
+  const draw = `<section class="panel"><div class="ph"><div><h2>Desenho</h2><p class="meta">${meta}</p>${over?`<p class="warn">O vão passa de ${fmt(d)} cm.</p>`:""}</div><div class="stat"><b>${total}</b>ganchos</div></div>
+<div class="bar">${needW?stepper("w","Vãos largura",nw):""}${needH?stepper("h","Vãos altura",nh):""}<label class="chk"><input type="checkbox" id="nm" ${showNum?"checked":""}>Numerar</label></div>
+${mode==="all" ? drawWindow(W,H,r,cw,ch) : drawLine(cw||ch, cw?W:H, !cw)}
+<div class="legend"><span><i style="background:var(--co)"></i>Canto</span><span><i style="background:var(--ac)"></i>Intermediário</span></div>
+<div class="insp" id="insp">Toque em um furo no desenho para ver a posição exata.</div></section>`;
+  const sugs = Object.keys(opts).map(k=>sugRow(k,opts[k],needW,needH,W,H,r,nw,nh)).join("");
+  const tp = `<section class="panel"><h2>Trena</h2><p class="meta">Pontos de marcação em cm, medidos sempre do mesmo canto.</p>${cw?tape("Largura",mode==="all"?"topo e base":"medida",cw):""}${ch?tape("Altura",mode==="all"?"laterais":"medida",ch):""}</section>`;
+  setOut(draw, sugs, tp);
+  window.__sug = opts;
+}
+function renderMalhas(){
+  const f = num("f");
+  if(!(f >= 1 && f <= 100)) return fail("Digite as malhas por metro (o padrão é 14,5).");
+  const items = [["Largura", "w"], ["Altura", "h"]].filter(([,id]) => $(id).value.trim() !== "").map(([n,id]) => [n, num(id)]);
+  if(!items.length || items.some(([,v]) => !(v > 0 && v <= 50))) return fail("Digite as medidas em metros. Exemplo: 1,50 (até 50 m).");
+  const f3 = v => v.toLocaleString("pt-BR",{maximumFractionDigits:3});
+  const res = items.map(([n,m]) => ({n, m, v:m*f, q:meshes(m,f)}));
+  setOut(`<section class="panel"><h2>Malhas da rede</h2><p class="meta">${res.map(x=>x.n.toLowerCase()).join(" × ")}</p><div class="big">${res.map(x=>x.q).join(" × ")}</div>
+<table class="tbl">${res.map(x=>`<tr><td>${x.n}</td><td>${f3(x.m)} m × ${f3(f)} = ${f3(x.v)}</td><td>${x.q}</td></tr>`).join("")}</table></section>`);
+}
+function render(){
+  const m = page === "m";
+  $("modes").hidden = $("ld").hidden = $("lr").hidden = $("gh").hidden = m;
+  $("lf").hidden = !m;
+  $("lw").hidden = !m && mode === "h"; $("lh").hidden = !m && mode === "w";
+  m ? renderMalhas() : renderGanchos();
+}
+$("layout").addEventListener("click", e => {
+  const hl = e.target.closest("[data-hole]");
+  if(hl){
+    const x = Number(hl.dataset.x), y = hl.dataset.y;
+    $("insp").innerHTML = `<strong>Furo ${hl.dataset.id}</strong> · ${hl.dataset.nm}<br>` + (y === undefined
+      ? `A <strong>${fmt(x)} cm</strong> do início`
+      : `Da borda esquerda <strong>${fmt(x)} cm</strong> · do topo <strong>${fmt(Number(y))} cm</strong>`);
+    return;
+  }
+  const a = e.target.closest("[data-act]"), s = e.target.closest("[data-sug]");
+  const W = num("w")*100, H = num("h")*100, d = num("d"), r = num("r");
+  if(a){
+    const ax = a.dataset.act[0], dir = a.dataset.act[1] === "+" ? 1 : -1;
+    const cur = ov[ax] ?? nUp(ax==="w"?W:H, d, r);
+    ov[ax] = Math.min(200, Math.max(1, cur+dir));
+    render();
+  } else if(s && window.__sug){
+    const o = window.__sug[s.dataset.sug];
+    if(mode !== "h") ov.w = o.w;
+    if(mode !== "w") ov.h = o.h;
+    render();
+  }
+});
+$("layout").addEventListener("change", e => { if(e.target.id === "nm"){ showNum = e.target.checked; render(); } });
+document.querySelectorAll("[data-m]").forEach(b => b.addEventListener("click", () => {
+  mode = b.dataset.m; ov.w = ov.h = null;
+  document.querySelectorAll("[data-m]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  render();
+}));
+document.querySelectorAll("[data-p]").forEach(b => b.addEventListener("click", () => {
+  page = b.dataset.p;
+  document.querySelectorAll("[data-p]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  render();
+}));
+["d","r","f"].forEach(id => { try{ const v = localStorage.getItem("g_"+id); if(v) $(id).value = v; }catch(e){} });
+["w","h","d","r","f"].forEach(id => $(id).addEventListener("input", () => {
+  if(id === "d" || id === "r" || id === "f") try{ localStorage.setItem("g_"+id, $(id).value); }catch(e){}
+  if(id !== "f"){ ov.w = null; ov.h = null; }
+  render();
+}));
+render();
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
